@@ -9,6 +9,7 @@ import { Todo } from '../models/todo';
 export class TodoItemComponent {
   @Input('todo') todo: Todo | null = null;
   @Output('update') update = new EventEmitter<Todo>();
+  @Output('delete') delete = new EventEmitter<number>();
 
   toggleCompleted() {
     if (!this.todo) {
@@ -19,4 +20,9 @@ export class TodoItemComponent {
       completed: !this.todo.completed,
     });
   }
+
+  deleteTodo() {
+  if (!this.todo) return;
+  this.delete.emit(this.todo.id);
+}
 }
