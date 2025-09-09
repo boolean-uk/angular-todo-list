@@ -1,52 +1,79 @@
 import { Injectable } from '@angular/core';
 import { Todo } from '../models/todo';
+import { TodoFilter } from '../enums/todoFilterEnum';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TodoService {
   private todoId = 1;
-  private todoList: Todo[] = [
-    {
-      id: this.todoId++,
-      title: 'serve the app',
-      completed: true,
-    },
-    {
-      id: this.todoId++,
-      title: 'familiarise yourself with the codebase',
-      completed: false,
-    },
-    {
-      id: this.todoId++,
-      title: 'start talking to the api',
-      completed: false,
-    },
-  ];
 
-  // TODO replace with a get request
-  todos: Promise<Todo[]> = Promise.resolve(this.todoList);
+  private apiUrl: string =
+    'https://boolean-uk-api-server.fly.dev/JakubMroz4/todo';
+
+  // DONE replace with a get request
+  todos: Promise<Todo[]> = this.fetchTodos();
+
+  async refreshTodos(): Promise<void> {
+    this.todos = this.fetchTodos();
+  }
+
+  async fetchTodos(): Promise<Todo[]> {
+    const response = await fetch(this.apiUrl);
+    if (!response.ok) {
+      throw new Error('Failed to fetch todos');
+    }
+    return await response.json();
+  }
+
+  async getTodos(filter: TodoFilter): Promise<Todo[]> {
+    const todos = await this.todos;
+    let filtered: Todo[];
+
+    if (filter === TodoFilter.Completed) {
+      filtered = todos.filter((todo) => todo.completed);
+    } else if (filter === TodoFilter.NotCompleted) {
+      filtered = todos.filter((todo) => !todo.completed);
+    } else {
+      return todos;
+    }
+
+    return filtered;
+  }
 
   async addTodo(title: string): Promise<Todo> {
-    // TODO: replace with a POST request
+    // DONE: replace with a POST request
     const todo = {
-      id: this.todoId++,
       title: title,
-      completed: false,
     };
-    this.todoList.push(todo);
+    const response = await fetch(this.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(todo),
+    });
+    if (!response.ok) {
+      throw new Error('Failed to POST todo');
+    }
 
-    return todo;
+    this.refreshTodos();
+    return await response.json();
   }
 
   async updateTodo(updatedTodo: Todo): Promise<Todo> {
-    // TODO: replace with a PUT request
-    const foundTodo = this.todoList.find((todo) => todo.id === updatedTodo.id);
-    if (!foundTodo) {
-      throw new Error('todo not found');
+    // DONE replace with a PUT request
+    const response = await fetch(this.apiUrl + '/' + updatedTodo.id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: updatedTodo.title,
+        completed: updatedTodo.completed,
+      }),
+    });
+    if (!response.ok) {
+      throw new Error('Failed to POST todo');
     }
-    Object.assign(foundTodo, updatedTodo);
 
-    return foundTodo;
+    this.refreshTodos();
+    return await response.json();
   }
 }
