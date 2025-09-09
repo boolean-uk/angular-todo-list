@@ -1,8 +1,17 @@
-<ng-template [ngIf]="todo">
+<!-- <ng-template [ngIf]="todo">
   <span>{{ todo.title }}</span>
   <input
     type="checkbox"
-    (click)="toggleCompleted()"
+    (click)="toggleCompleted(todo)"
+    value="completed"
+  />
+</ng-template> -->
+<div *ngIf="todo">
+  <span>{{ todo.title }}</span>
+  <input
+    type="checkbox"
+    (click)="toggleCompleted(todo)"
     [(ngModel)]="todo.completed"
   />
-</ng-template>
+</div>
+
