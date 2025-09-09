@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TodoService } from '../services/todo.service';
 import { Todo } from '../models/todo';
+import { filter, map, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-todo-list',
@@ -10,14 +11,34 @@ import { Todo } from '../models/todo';
 export class TodoListComponent {
   constructor(private readonly todoService: TodoService) {}
 
-  todos = this.todoService.todos;
+  todos$ = new Observable<Todo[]>();
+  filteredTodos$ = new Observable<Todo[]>();
+
+  filterCompleted: boolean = true;
+
+  ngOnInit(): void {
+    this.loadTodos();
+  }
+
+  loadTodos() {
+    this.todos$ = this.todoService.getTodos();
+    this.filteredTodos$ = this.todos$.pipe(
+      map((todos: any[]) => todos.filter((todo: { completed: any; }) => this.filterCompleted === !todo.completed))
+    );
+  }
 
   updateTodo(todo: Todo) {
-    this.todoService.updateTodo(todo);
+    this.todoService.updateTodo(todo).subscribe(() => this.loadTodos());
   }
 
   async newTodo(title: string) {
-    await this.todoService.addTodo(title);
-    this.todos = this.todoService.todos;
+    this.todoService.addTodo(title).subscribe(() => {
+    this.loadTodos()
+  });
+  }
+
+  toggleFilter(){
+    this.filterCompleted = !this.filterCompleted;
+    this.loadTodos()
   }
 }
