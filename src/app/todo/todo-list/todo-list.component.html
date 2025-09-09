@@ -1,6 +1,21 @@
 <app-todo-create (newTodo)="newTodo($event)"></app-todo-create>
+
+<div *ngIf="errorMessage">
+  {{ errorMessage }}
+</div>
+
+<h2>Active Todos</h2>
 <app-todo-item
-  *ngFor="let todo of todos | async"
+  *ngFor="let todo of activeTodos"
   [todo]="todo"
   (update)="updateTodo($event)"
+  (delete)="deleteTodo(todo.id)"
+></app-todo-item>
+
+<h2>Completed Todos</h2>
+<app-todo-item class="completed"
+  *ngFor="let todo of completedTodos"
+  [todo]="todo"
+  (update)="updateTodo($event)"
+  (delete)="deleteTodo(todo.id)"
 ></app-todo-item>
