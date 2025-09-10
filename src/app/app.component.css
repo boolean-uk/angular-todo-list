@@ -3,9 +3,64 @@
   justify-content: center;
 }
 
+h1 {
+  text-align: center;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  color: #4a90e2;
+  margin-top: 2rem;
+  font-size: 2.5rem;
+}
+
+/* Make the whole page use a smooth gradient background */
+:host {
+  display: block;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f6f8fc, #e3ebf6);
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  color: #333;
+  overflow-y: auto;
+}
+
+/* Center the todo container beautifully */
 .todo-container {
-  display: flex;
-  flex-direction: column;
-  padding-top: 0.5em;
-  width: 30vw;
+  max-width: 700px;
+  margin: 4rem auto;
+  padding: 2rem;
+  background-color: #ffffffcc; /* semi-transparent white */
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  animation: fadeInUp 0.6s ease;
+  transition: box-shadow 0.3s ease;
+}
+
+/* Subtle hover effect */
+.todo-container:hover {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+}
+
+/* Animate the container entrance */
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Smooth scrollbar for overflow (optional) */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cccccc;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #999999;
 }
