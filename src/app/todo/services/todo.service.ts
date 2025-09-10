@@ -1,10 +1,16 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Todo } from '../models/todo';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../environment/environment';
+
 
 @Injectable({
   providedIn: 'root',
 })
 export class TodoService {
+  private http = inject(HttpClient);
+
   private todoId = 1;
   private todoList: Todo[] = [
     {
@@ -24,29 +30,15 @@ export class TodoService {
     },
   ];
 
-  // TODO replace with a get request
-  todos: Promise<Todo[]> = Promise.resolve(this.todoList);
-
-  async addTodo(title: string): Promise<Todo> {
-    // TODO: replace with a POST request
-    const todo = {
-      id: this.todoId++,
-      title: title,
-      completed: false,
-    };
-    this.todoList.push(todo);
-
-    return todo;
+  public getTodos(): Observable<Todo[]> {
+    return this.http.get<Todo[]>(`${environment.api}`);
   }
 
-  async updateTodo(updatedTodo: Todo): Promise<Todo> {
-    // TODO: replace with a PUT request
-    const foundTodo = this.todoList.find((todo) => todo.id === updatedTodo.id);
-    if (!foundTodo) {
-      throw new Error('todo not found');
-    }
-    Object.assign(foundTodo, updatedTodo);
+  public addTodo(title: string): Observable<Todo> {
+    return this.http.post<Todo>(`${environment.api}`, { title });
+  }
 
-    return foundTodo;
+  public updateTodo(t: Todo): Observable<Todo> {
+    return this.http.put<Todo>(`${environment.api}/${t.id}`, t)
   }
 }
