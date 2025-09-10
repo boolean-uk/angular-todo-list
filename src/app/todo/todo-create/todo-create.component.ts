@@ -12,6 +12,8 @@ export class TodoCreateComponent {
   todo: string = '';
 
   submit() {
+    event?.preventDefault();
     this.newTodo.emit(this.todo);
+    this.todo = '';
   }
 }

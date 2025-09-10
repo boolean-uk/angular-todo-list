@@ -1,15 +1,31 @@
 :host {
+  display: block;
+  background-color: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
   display: flex;
-  box-sizing: border-box;
-  border: 1px solid #818181;
-  border-radius: 4px;
-  padding: 0.3em;
+  align-items: center;
+  justify-content: space-between;
+  transition: background-color 0.3s ease;
+}
+
+:host:hover {
+  background-color: #f1f1f1;
 }
 
 span {
   flex: 1;
+  font-size: 1rem;
+  transition: color 0.3s, text-decoration 0.3s;
 }
 
-input:hover {
+input[type='checkbox'] {
+  transform: scale(1.2);
   cursor: pointer;
+}
+
+input[type='checkbox']:checked + span {
+  text-decoration: line-through;
+  color: #888;
 }

@@ -1,52 +1,41 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Todo } from '../models/todo';
+import { HttpClient } from '@angular/common/http';
+import { Observable, BehaviorSubject, tap } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TodoService {
-  private todoId = 1;
-  private todoList: Todo[] = [
-    {
-      id: this.todoId++,
-      title: 'serve the app',
-      completed: true,
-    },
-    {
-      id: this.todoId++,
-      title: 'familiarise yourself with the codebase',
-      completed: false,
-    },
-    {
-      id: this.todoId++,
-      title: 'start talking to the api',
-      completed: false,
-    },
-  ];
 
+  api = 'https://boolean-uk-api-server.fly.dev/598115'
+  http = inject(HttpClient);
   // TODO replace with a get request
-  todos: Promise<Todo[]> = Promise.resolve(this.todoList);
+  private todosSubject = new BehaviorSubject<Todo[]>([]);
+  public todos$: Observable<Todo[]> = this.todosSubject.asObservable();
 
-  async addTodo(title: string): Promise<Todo> {
+  constructor() {
+    this.refreshTodos();
+  }
+
+  public addTodo(title: string): Observable<Todo> {
     // TODO: replace with a POST request
     const todo = {
-      id: this.todoId++,
-      title: title,
-      completed: false,
+      title: title
     };
-    this.todoList.push(todo);
-
-    return todo;
+    const response = this.http.post<Todo>(`${this.api}/todo`, todo);
+    return response;
   }
 
-  async updateTodo(updatedTodo: Todo): Promise<Todo> {
+    updateTodo(updatedTodo: Todo): Observable<Todo> {
     // TODO: replace with a PUT request
-    const foundTodo = this.todoList.find((todo) => todo.id === updatedTodo.id);
-    if (!foundTodo) {
-      throw new Error('todo not found');
-    }
-    Object.assign(foundTodo, updatedTodo);
-
-    return foundTodo;
+    return this.http.put<Todo>(`${this.api}/todo/${updatedTodo.id}`, updatedTodo);
   }
+
+    refreshTodos() : void {
+      this.http.get<Todo[]>(`${this.api}/todo`).subscribe((todos) => {
+      this.todosSubject.next(todos);
+    });
+  }
+
 }

@@ -1,8 +1,28 @@
 :host {
   display: flex;
-  box-sizing: border-box;
-
   flex-direction: column;
-  gap: 0.5em;
-  padding-top: 0.5em;
+  gap: 1.5rem;
+  padding: 2rem;
+  max-width: 600px;
+  margin: auto;
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+button {
+  align-self: flex-start;
+  background-color: #4a90e2;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #357ac9;
 }
