@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { TodoService } from '../services/todo.service';
 import { Todo } from '../models/todo';
+import { Router } from '@angular/router';
+import { map, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-todo-list',
@@ -8,16 +10,53 @@ import { Todo } from '../models/todo';
   styleUrls: ['./todo-list.component.css'],
 })
 export class TodoListComponent {
-  constructor(private readonly todoService: TodoService) {}
+  router = inject(Router)
+  service = inject(TodoService)
 
-  todos = this.todoService.todos;
+  todos = this.service.todos;
+  showComplete = this.service.showCompleted
+
+  ngOnInit() {
+    this.todos = this.service.getTodos().pipe(
+        map(todos => todos.filter(todo => !todo.completed))
+      );
+  }
+
+  onToggle(){
+    if (this.service.showCompleted){
+      this.service.showCompletedToggle()
+      this.todos = this.service.getTodos().pipe(
+        map(todos => todos.filter(todo => !todo.completed))
+      );
+      this.showComplete = this.service.showCompleted
+    } else {
+      this.service.showCompletedToggle()
+      this.refreshTodos(false)
+      this.showComplete = this.service.showCompleted
+    }
+  }
 
   updateTodo(todo: Todo) {
-    this.todoService.updateTodo(todo);
+    this.service.updateTodo(todo).subscribe()
+  }
+
+  refreshTodos(added: Boolean): void {
+    if (!this.showComplete && added){
+      this.todos = this.service.getTodos().pipe(
+        map(todos => todos.filter(todo => !todo.completed))
+      );
+    }
+    else if (!this.showComplete || added && this.showComplete){
+      this.todos = this.service.getTodos();
+    } else {
+      this.todos = this.service.getTodos().pipe(
+        map(todos => todos.filter(todo => !todo.completed))
+      );
+    }
   }
 
   async newTodo(title: string) {
-    await this.todoService.addTodo(title);
-    this.todos = this.todoService.todos;
+    this.service.addTodo(title);
+    this.service.addTodo(title).subscribe({next: (todo) => this.refreshTodos(true)});
   }
 }
