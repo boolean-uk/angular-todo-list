@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
-import { TodoService } from '../services/todo.service';
-import { Todo } from '../models/todo';
+import {Component} from '@angular/core';
+import {TodoService} from '../services/todo.service';
+import {Todo} from '../models/todo';
+import {TodoToggleService} from "../services/todo-toggle.service";
 
 @Component({
   selector: 'app-todo-list',
@@ -8,16 +9,29 @@ import { Todo } from '../models/todo';
   styleUrls: ['./todo-list.component.css'],
 })
 export class TodoListComponent {
-  constructor(private readonly todoService: TodoService) {}
+  todos: Todo[] = [];
 
-  todos = this.todoService.todos;
-
-  updateTodo(todo: Todo) {
-    this.todoService.updateTodo(todo);
+  constructor(
+    private readonly _todoService: TodoService,
+    readonly toggleService: TodoToggleService,
+  ) {
+    _todoService.todos.subscribe(values => {
+      this.updateTodos(values, toggleService.shouldShowCompleted.value);
+    });
+    toggleService.shouldShowCompleted.subscribe(shouldShowCompleted => {
+      this.updateTodos(_todoService.todos.value, shouldShowCompleted);
+    });
   }
 
-  async newTodo(title: string) {
-    await this.todoService.addTodo(title);
-    this.todos = this.todoService.todos;
+  updateTodos(values: Todo[], shouldShowCompleted: boolean) {
+    this.todos = values.filter(value => value.completed === shouldShowCompleted);
+  }
+
+  updateTodo(todo: Todo) {
+    this._todoService.updateTodo(todo);
+  }
+
+  newTodo(title: string) {
+    this._todoService.addTodo(title);
   }
 }

@@ -1,52 +1,52 @@
-import { Injectable } from '@angular/core';
-import { Todo } from '../models/todo';
+import {Injectable} from '@angular/core';
+import {Todo} from '../models/todo';
+import {HttpClient} from "@angular/common/http";
+import {BehaviorSubject} from "rxjs";
 
 @Injectable({
   providedIn: 'root',
 })
 export class TodoService {
-  private todoId = 1;
-  private todoList: Todo[] = [
-    {
-      id: this.todoId++,
-      title: 'serve the app',
-      completed: true,
-    },
-    {
-      id: this.todoId++,
-      title: 'familiarise yourself with the codebase',
-      completed: false,
-    },
-    {
-      id: this.todoId++,
-      title: 'start talking to the api',
-      completed: false,
-    },
-  ];
+  private _apiUrl = 'https://boolean-uk-api-server.fly.dev/patrycioss';
+  private _todoId = 1;
 
-  // TODO replace with a get request
-  todos: Promise<Todo[]> = Promise.resolve(this.todoList);
+  todos = new BehaviorSubject<Todo[]>([]);
 
-  async addTodo(title: string): Promise<Todo> {
-    // TODO: replace with a POST request
+  constructor(
+    private readonly _httpClient: HttpClient,
+  ) {
+    this._httpClient.get<Todo[]>(`${this._apiUrl}/todo`).subscribe(
+      todos => this.todos.next(todos),
+    );
+  }
+
+  addTodo(title: string) {
     const todo = {
-      id: this.todoId++,
+      id: this._todoId++,
       title: title,
       completed: false,
     };
-    this.todoList.push(todo);
-
-    return todo;
+    this._httpClient.post<Todo>(`${this._apiUrl}/todo`, {
+      "title": title
+    }).subscribe(() => {
+      this.todos.next([...this.todos.value, todo]);
+    });
   }
 
-  async updateTodo(updatedTodo: Todo): Promise<Todo> {
-    // TODO: replace with a PUT request
-    const foundTodo = this.todoList.find((todo) => todo.id === updatedTodo.id);
-    if (!foundTodo) {
-      throw new Error('todo not found');
-    }
-    Object.assign(foundTodo, updatedTodo);
-
-    return foundTodo;
+  updateTodo(updatedTodo: Todo) {
+    this._httpClient.put<Todo>(`${this._apiUrl}/todo/${updatedTodo.id}`, {
+      "title": updatedTodo.title,
+      "completed": updatedTodo.completed,
+    }).subscribe((_) => {
+      const current = this.todos.value;
+      current.forEach(todo => {
+        if (todo.id === updatedTodo.id) {
+          todo.completed = updatedTodo.completed;
+          todo.title = updatedTodo.title;
+          return;
+        }
+      });
+      this.todos.next(current);
+    });
   }
 }
