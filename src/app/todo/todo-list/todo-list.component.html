@@ -1,4 +1,5 @@
 <app-todo-create (newTodo)="newTodo($event)"></app-todo-create>
+<app-todo-toggle></app-todo-toggle>
 <app-todo-item
   *ngFor="let todo of todos"
   [todo]="todo"

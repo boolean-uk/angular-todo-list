@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {Todo} from '../models/todo';
 import {HttpClient} from "@angular/common/http";
-import {BehaviorSubject, Observable} from "rxjs";
+import {BehaviorSubject} from "rxjs";
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +13,7 @@ export class TodoService {
   todos = new BehaviorSubject<Todo[]>([]);
 
   constructor(
-    private readonly _httpClient: HttpClient
+    private readonly _httpClient: HttpClient,
   ) {
     this._httpClient.get<Todo[]>(`${this._apiUrl}/todo`).subscribe(
       todos => this.todos.next(todos),
@@ -37,8 +37,16 @@ export class TodoService {
     this._httpClient.put<Todo>(`${this._apiUrl}/todo/${updatedTodo.id}`, {
       "title": updatedTodo.title,
       "completed": updatedTodo.completed,
-    }).subscribe((value) => {
-      console.log(value);
+    }).subscribe((_) => {
+      const current = this.todos.value;
+      current.forEach(todo => {
+        if (todo.id === updatedTodo.id) {
+          todo.completed = updatedTodo.completed;
+          todo.title = updatedTodo.title;
+          return;
+        }
+      });
+      this.todos.next(current);
     });
   }
 }

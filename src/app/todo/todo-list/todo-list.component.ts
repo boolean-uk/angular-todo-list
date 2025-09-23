@@ -1,6 +1,7 @@
 import {Component} from '@angular/core';
 import {TodoService} from '../services/todo.service';
 import {Todo} from '../models/todo';
+import {TodoToggleService} from "../services/todo-toggle.service";
 
 @Component({
   selector: 'app-todo-list',
@@ -10,17 +11,27 @@ import {Todo} from '../models/todo';
 export class TodoListComponent {
   todos: Todo[] = [];
 
-  constructor(private readonly todoService: TodoService) {
-    todoService.todos.subscribe(value => {
-      this.todos = value;
+  constructor(
+    private readonly _todoService: TodoService,
+    readonly toggleService: TodoToggleService,
+  ) {
+    _todoService.todos.subscribe(values => {
+      this.updateTodos(values, toggleService.shouldShowCompleted.value);
+    });
+    toggleService.shouldShowCompleted.subscribe(shouldShowCompleted => {
+      this.updateTodos(_todoService.todos.value, shouldShowCompleted);
     });
   }
 
+  updateTodos(values: Todo[], shouldShowCompleted: boolean) {
+    this.todos = values.filter(value => value.completed === shouldShowCompleted);
+  }
+
   updateTodo(todo: Todo) {
-    this.todoService.updateTodo(todo);
+    this._todoService.updateTodo(todo);
   }
 
   newTodo(title: string) {
-    this.todoService.addTodo(title);
+    this._todoService.addTodo(title);
   }
 }
